@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>АқылМұғалім — ЖИ Сабақ Жоспары</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #0d0d0d;
+      --paper: #f5f0e8;
+      --cream: #ede8dc;
+      --gold: #c8962e;
+      --gold-light: #e8b84b;
+      --teal: #1a6b6b;
+      --teal-light: #2a9090;
+      --red: #c0392b;
+      --muted: #7a7065;
+      --border: #d4cfc6;
+      --shadow: rgba(13,13,13,0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'IBM Plex Sans', sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* NOISE TEXTURE */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.6;
+    }
+
+    /* ─── HEADER ─── */
+    header {
+      position: relative;
+      z-index: 10;
+      border-bottom: 3px solid var(--ink);
+      background: var(--ink);
+      color: var(--paper);
+      padding: 0 clamp(1rem, 5vw, 4rem);
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 1rem;
+      min-height: 80px;
+      overflow: hidden;
+    }
+    header::after {
+      content: '';
+      position: absolute;
+      right: 0; top: 0; bottom: 0;
+      width: 40%;
+      background: linear-gradient(135deg, transparent 60%, var(--teal) 100%);
+      opacity: 0.3;
+    }
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      z-index: 2;
+    }
+    .logo-mark {
+      width: 44px; height: 44px;
+      border: 2px solid var(--gold);
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      color: var(--gold);
+      letter-spacing: -1px;
+      flex-shrink: 0;
+    }
+    .brand-text h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.1rem, 3vw, 1.5rem);
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      line-height: 1;
+      color: var(--paper);
+    }
+    .brand-text p {
+      font-size: 0.7rem;
+      color: var(--gold-light);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+    .header-badge {
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--gold);
+      color: var(--ink);
+      padding: 0.4rem 1rem;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      align-self: center;
+    }
+    .pulse {
+      width: 8px; height: 8px;
+      background: var(--ink);
+      border-radius: 50%;
+      animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse {
+      0%,100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.7); }
+    }
+
+    /* ─── MAIN LAYOUT ─── */
+    main {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      min-height: calc(100vh - 80px);
+    }
+
+    /* ─── FORM PANEL ─── */
+    .form-panel {
+      border-right: 2px solid var(--border);
+      background: var(--cream);
+      padding: 2rem clamp(1rem, 3vw, 2rem);
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      overflow-y: auto;
+      max-height: calc(100vh - 80px);
+    }
+    .form-section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--teal);
+      border-bottom: 2px solid var(--teal);
+      padding-bottom: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .field {
+      margin-bottom: 1.1rem;
+    }
+    .field label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+    }
+    .field label span {
+      color: var(--red);
+    }
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 0.6rem 0.85rem;
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      background: var(--paper);
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-size: 0.9rem;
+      color: var(--ink);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+    .field select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237a7065' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.75rem center;
+      padding-right: 2.2rem;
+      cursor: pointer;
+    }
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      outline: none;
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(26,107,107,0.12);
+    }
+    .field textarea {
+      resize: vertical;
+      min-height: 70px;
+      line-height: 1.5;
+    }
+
+    .inclusive-box {
+      border: 1.5px dashed var(--gold);
+      border-radius: 8px;
+      padding: 1rem;
+      background: rgba(200,150,46,0.06);
+      margin-bottom: 1.1rem;
+    }
+    .inclusive-box .box-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1.5px solid var(--border);
+      margin: 1.5rem 0;
+    }
+
+    .generate-btn {
+      width: 100%;
+      padding: 0.9rem 1.5rem;
+      background: var(--teal);
+      color: var(--paper);
+      border: none;
+      border-radius: 8px;
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      box-shadow: 0 4px 16px rgba(26,107,107,0.25);
+      margin-top: 0.5rem;
+    }
+    .generate-btn:hover:not(:disabled) {
+      background: var(--teal-light);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(26,107,107,0.35);
+    }
+    .generate-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* ─── OUTPUT PANEL ─── */
+    .output-panel {
+      padding: 2rem clamp(1rem, 3vw, 2.5rem);
+      overflow-y: auto;
+      max-height: calc(100vh - 80px);
+    }
+
+    .output-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      min-height: 400px;
+      text-align: center;
+      opacity: 0.5;
+      gap: 1rem;
+    }
+    .output-empty svg {
+      width: 64px; height: 64px;
+      stroke: var(--muted);
+    }
+    .output-empty h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      color: var(--muted);
+    }
+    .output-empty p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      max-width: 280px;
+    }
+
+    /* LOADING */
+    .loading-overlay {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      min-height: 400px;
+      gap: 1.5rem;
+    }
+    .spinner-ring {
+      width: 56px; height: 56px;
+      border: 3px solid var(--border);
+      border-top-color: var(--teal);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--teal);
+      letter-spacing: 0.05em;
+      animation: blink 1.2s infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+    /* RESULT CARD */
+    .result-card {
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      overflow: hidden;
+      animation: fadeUp 0.4s ease;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .result-header {
+      background: var(--ink);
+      color: var(--paper);
+      padding: 1.2rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .result-header h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem;
+      flex: 1;
+    }
+    .result-meta {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .tag {
+      padding: 0.25rem 0.7rem;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .tag-gold { background: var(--gold); color: var(--ink); }
+    .tag-teal { background: var(--teal); color: var(--paper); }
+    .tag-outline { border: 1px solid var(--border); color: var(--paper); }
+
+    .result-body {
+      padding: 0;
+    }
+
+    /* SECTIONS */
+    .lesson-section {
+      border-bottom: 1.5px solid var(--border);
+      padding: 1.25rem 1.5rem;
+    }
+    .lesson-section:last-child { border-bottom: none; }
+    .section-head {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 0.75rem;
+      cursor: pointer;
+      user-select: none;
+    }
+    .section-num {
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      background: var(--teal);
+      color: var(--paper);
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--teal);
+    }
+    .section-arrow {
+      margin-left: auto;
+      font-size: 0.75rem;
+      color: var(--muted);
+      transition: transform 0.2s;
+    }
+    .section-content {
+      font-size: 0.88rem;
+      line-height: 1.75;
+      color: var(--ink);
+      white-space: pre-wrap;
+    }
+    .section-content strong {
+      color: var(--teal);
+      font-weight: 600;
+    }
+    /* Collapsible sections */
+    .lesson-section.collapsed .section-content { display: none; }
+    .lesson-section.collapsed .section-arrow { transform: rotate(-90deg); }
+
+    /* Action bar */
+    .action-bar {
+      display: flex;
+      gap: 0.75rem;
+      padding: 1rem 1.5rem;
+      background: var(--cream);
+      border-top: 1.5px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .action-btn {
+      padding: 0.5rem 1rem;
+      border: 1.5px solid var(--ink);
+      border-radius: 6px;
+      background: transparent;
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      letter-spacing: 0.03em;
+    }
+    .action-btn:hover { background: var(--ink); color: var(--paper); }
+    .action-btn.primary { background: var(--ink); color: var(--paper); }
+    .action-btn.primary:hover { background: var(--teal); border-color: var(--teal); }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 860px) {
+      main { grid-template-columns: 1fr; }
+      .form-panel {
+        border-right: none;
+        border-bottom: 2px solid var(--border);
+        max-height: none;
+      }
+      .output-panel { max-height: none; }
+    }
+
+    /* PRINT */
+    @media print {
+      header, .form-panel, .action-bar { display: none !important; }
+      main { display: block; }
+      .output-panel { padding: 0; max-height: none; }
+      .result-card { border: none; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-brand">
+    <div class="logo-mark">АМ</div>
+    <div class="brand-text">
+      <h1>АқылМұғалім</h1>
+      <p>ЖИ Сабақ Жоспары Генераторы</p>
+    </div>
+  </div>
+  <div class="header-badge">
+    <div class="pulse"></div>
+    Хакатон 2025
+  </div>
+</header>
+
+<main>
+  <!-- ══════ FORM PANEL ══════ -->
+  <aside class="form-panel">
+    <div class="form-section-title">Сабақ параметрлері</div>
+
+    <div class="field">
+      <label>Пән <span>*</span></label>
+      <select id="subject">
+        <option value="">— Пәнді таңдаңыз —</option>
+        <option>Қазақ тілі мен әдебиеті</option>
+        <option>Орыс тілі мен әдебиеті</option>
+        <option>Ағылшын тілі</option>
+        <option>Математика</option>
+        <option>Алгебра</option>
+        <option>Геометрия</option>
+        <option>Физика</option>
+        <option>Химия</option>
+        <option>Биология</option>
+        <option>География</option>
+        <option>Тарих</option>
+        <option>Дүниежүзілік тарих</option>
+        <option>Информатика</option>
+        <option>Бастауыш сынып</option>
+        <option>Дене шынықтыру</option>
+        <option>Бейнелеу өнері</option>
+        <option>Музыка</option>
+        <option>Технология</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Сынып <span>*</span></label>
+      <select id="grade">
+        <option value="">— Сыныпты таңдаңыз —</option>
+        <option>1-сынып</option>
+        <option>2-сынып</option>
+        <option>3-сынып</option>
+        <option>4-сынып</option>
+        <option>5-сынып</option>
+        <option>6-сынып</option>
+        <option>7-сынып</option>
+        <option>8-сынып</option>
+        <option>9-сынып</option>
+        <option>10-сынып</option>
+        <option>11-сынып</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Сынып бағыты <span>*</span></label>
+      <select id="classType">
+        <option value="">— Бағытты таңдаңыз —</option>
+        <option>Жалпы білім беретін</option>
+        <option>Математика-физика бағыты</option>
+        <option>Жаратылыстану-математика бағыты</option>
+        <option>Қоғамдық-гуманитарлық бағыт</option>
+        <option>Ақпараттық технология бағыты</option>
+        <option>Тіл бағыты</option>
+        <option>Өнер бағыты</option>
+        <option>Дарынды балалар сыныбы</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Сабақ тақырыбы <span>*</span></label>
+      <input type="text" id="topic" placeholder="мысалы: Квадрат теңдеулер" />
+    </div>
+
+    <div class="field">
+      <label>Кітап баспасы</label>
+      <select id="publisher">
+        <option value="">— Таңдаңыз —</option>
+        <option>Атамұра</option>
+        <option>Мектеп</option>
+        <option>Арман-ПВ</option>
+        <option>Білім</option>
+        <option>Алматыкітап</option>
+        <option>Просвещение (РФ)</option>
+        <option>Pearson / Cambridge</option>
+        <option>Oxford</option>
+        <option>Басқа</option>
+      </select>
+    </div>
+
+    <hr class="divider" />
+
+    <div class="inclusive-box">
+      <div class="box-label">
+        ♿ Инклюзивті оқушы ақпараты
+      </div>
+      <div class="field" style="margin-bottom:0.75rem">
+        <label>Инклюзивті оқушы бар ма?</label>
+        <select id="hasInclusive">
+          <option value="no">Жоқ</option>
+          <option value="yes">Иә</option>
+        </select>
+      </div>
+      <div id="inclusiveFields" style="display:none">
+        <div class="field">
+          <label>Оқушының ерекшелігі / диагнозы</label>
+          <input type="text" id="inclusiveType" placeholder="мысалы: Дислексия, ДЦП, Аутизм спектрі..." />
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label>Қосымша ақпарат</label>
+          <textarea id="inclusiveNote" placeholder="Оқушы туралы қысқаша сипаттама (қажет болса)"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Сабақтың мақсаты (қосымша)</label>
+      <textarea id="goal" placeholder="Оқушылар нені үйренеді? (бос қалдырса болады)"></textarea>
+    </div>
+
+    <button class="generate-btn" id="generateBtn" onclick="generateLesson()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      Сабақ жоспарын жасау
+    </button>
+  </aside>
+
+  <!-- ══════ OUTPUT PANEL ══════ -->
+  <section class="output-panel" id="outputPanel">
+    <div class="output-empty" id="emptyState">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/>
+        <rect x="9" y="3" width="6" height="4" rx="1"/>
+        <path d="M9 12h6M9 16h4"/>
+      </svg>
+      <h2>Сабақ жоспарыңыз осында пайда болады</h2>
+      <p>Сол жақтағы өрістерді толтырып, "Жасау" түймесін басыңыз</p>
+    </div>
+  </section>
+</main>
+
+<script>
+  // ── Toggle inclusive fields ──
+  document.getElementById('hasInclusive').addEventListener('change', function() {
+    document.getElementById('inclusiveFields').style.display = this.value === 'yes' ? 'block' : 'none';
+  });
+
+  // ── Toggle section collapse ──
+  function toggleSection(el) {
+    el.closest('.lesson-section').classList.toggle('collapsed');
+  }
+
+  // ── Copy to clipboard ──
+  function copyText() {
+    const content = document.getElementById('lessonContent');
+    if (!content) return;
+    const text = content.innerText;
+    navigator.clipboard.writeText(text).then(() => {
+      alert('Мазмұн көшірілді!');
+    });
+  }
+
+  // ── Print ──
+  function printLesson() { window.print(); }
+
+  // ── Format AI response into sections ──
+  function renderResult(text, meta) {
+    // Parse sections by numbered headers or bold headers
+    const sectionPatterns = [
+      { re: /\*\*(\d+\.\s*[^*]+)\*\*/g, type: 'bold' },
+    ];
+
+    // Split by lines that look like section headers
+    const lines = text.split('\n');
+    const sections = [];
+    let currentSection = null;
+
+    const headerRe = /^#{1,3}\s+(.+)|^\*\*(\d+[\.\)]\s*.+?)\*\*\s*$|^(\d+[\.\)]\s+[А-ЯҒҚӘІҮҰЫЁA-Z][^.]{2,50}:?\s*)$/;
+
+    for (const line of lines) {
+      const match = line.match(headerRe);
+      if (match) {
+        if (currentSection) sections.push(currentSection);
+        currentSection = { title: (match[1] || match[2] || match[3]).replace(/\*\*/g,'').trim(), content: '' };
+      } else {
+        if (!currentSection) currentSection = { title: null, content: '' };
+        currentSection.content += line + '\n';
+      }
+    }
+    if (currentSection) sections.push(currentSection);
+
+    // If we couldn't split meaningfully, treat whole as one block
+    if (sections.length <= 1) {
+      return `<div class="lesson-section">
+        <div class="section-content" id="lessonContent">${escHtml(text)}</div>
+      </div>`;
+    }
+
+    const icons = ['📋','🎯','🔔','📚','⚡','🗣','✏️','📊','🌟','♿'];
+    let html = '<div id="lessonContent">';
+    let i = 0;
+    for (const s of sections) {
+      if (!s.title && !s.content.trim()) continue;
+      const num = s.title ? (i + 1) : '';
+      html += `<div class="lesson-section" onclick="if(event.target.closest('.section-head'))toggleSection(this)">`;
+      if (s.title) {
+        html += `<div class="section-head">
+          <div class="section-num">${i+1}</div>
+          <div class="section-title">${escHtml(s.title)}</div>
+          <span class="section-arrow">▾</span>
+        </div>`;
+        i++;
+      }
+      html += `<div class="section-content">${formatContent(s.content)}</div>`;
+      html += `</div>`;
+    }
+    html += '</div>';
+    return html;
+  }
+
+  function escHtml(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function formatContent(text) {
+    return escHtml(text)
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*(.+?)\*/g, '<em>$1</em>')
+      .replace(/^- (.+)$/gm, '• $1')
+      .trim();
+  }
+
+  // ── Main generation ──
+  async function generateLesson() {
+    const subject    = document.getElementById('subject').value;
+    const grade      = document.getElementById('grade').value;
+    const classType  = document.getElementById('classType').value;
+    const topic      = document.getElementById('topic').value.trim();
+    const publisher  = document.getElementById('publisher').value;
+    const hasInc     = document.getElementById('hasInclusive').value;
+    const incType    = document.getElementById('inclusiveType').value.trim();
+    const incNote    = document.getElementById('inclusiveNote').value.trim();
+    const goal       = document.getElementById('goal').value.trim();
+
+    if (!subject || !grade || !topic) {
+      alert('Пән, сынып және тақырыпты міндетті түрде толтырыңыз!');
+      return;
+    }
+
+    const btn = document.getElementById('generateBtn');
+    btn.disabled = true;
+
+    const panel = document.getElementById('outputPanel');
+    panel.innerHTML = `
+      <div class="loading-overlay">
+        <div class="spinner-ring"></div>
+        <div class="loading-label">Сабақ жоспары жасалуда...</div>
+      </div>`;
+
+    // Build prompt
+    let inclusiveBlock = '';
+    if (hasInc === 'yes' && incType) {
+      inclusiveBlock = `
+**Инклюзивті оқушы бар:** ${incType}
+${incNote ? `Қосымша ақпарат: ${incNote}` : ''}
+Сабақ жоспарында осы оқушыға арнайы бейімдеу (адаптация) стратегияларын қамту керек.`;
+    }
+
+    const prompt = `Сен тәжірибелі қазақстандық мектеп мұғаліміне арналған ЖИ ассистентісің.
+Төмендегі параметрлер бойынша ТОЛЫҚҚАНДЫ сабақ жоспарын қазақ тілінде жаз.
+
+**Параметрлер:**
+- Пән: ${subject}
+- Сынып: ${grade} (${classType || 'жалпы білім беретін'})
+- Тақырып: ${topic}
+${publisher ? `- Кітап баспасы: ${publisher}` : ''}
+${goal ? `- Мұғалімнің мақсаты: ${goal}` : ''}
+${inclusiveBlock}
+
+Сабақ жоспары мынадай бөлімдерден тұруы керек:
+
+## 1. Жалпы ақпарат
+Пән, сынып, тақырып, күні (бос), сабақтың түрі, ұзақтығы (45 минут).
+
+## 2. Сабақтың мақсаттары
+Білімдік, дамытушылық, тәрбиелік мақсаттар. SMART форматында.
+
+## 3. Күтілетін нәтижелер
+Оқушылар нені біледі, түсінеді, қолдана алады (Блум таксономиясы бойынша).
+
+## 4. Қажетті ресурстар
+Оқулық, жабдықтар, ЦБР, дидактикалық материалдар.
+
+## 5. Сабақтың кезеңдері (45 минут)
+| Кезең | Уақыт | Мұғалім іс-әрекеті | Оқушы іс-әрекеті | Әдіс-тәсіл |
+Ұйымдастыру (2 мин), Үй тапсырмасын тексеру (5 мин), Жаңа тақырып (20 мин), Бекіту (12 мин), Бағалау (4 мин), Үй тапсырмасы (2 мин).
+
+## 6. Формативті бағалау
+Қандай тәсілдермен бағаланады, критерийлер.
+
+## 7. Дифференциация стратегиясы
+Күшті оқушыларға, орта деңгейлілерге, қиналатындарға арналған тапсырмалар.
+${hasInc === 'yes' && incType ? `
+## 8. Инклюзивті бейімдеу (${incType})
+Осы оқушыға арналған нақты бейімдеу стратегиялары, материалдар, орналастыру, баға беру ерекшеліктері.` : ''}
+
+## ${hasInc === 'yes' && incType ? '9' : '8'}. Дидактикалық материалдар
+Мұғалімге дайын пайдалануға арналған: тест сұрақтары (5 сұрақ), жұмыс парағы тапсырмалары, рефлексия сауалнамасы.
+
+## ${hasInc === 'yes' && incType ? '10' : '9'}. Презентация құрылымы
+Слайдтар жоспары: 1-слайд тақырып, 2-мақсаттар, 3-5 жаңа тақырып, 6-7 жаттығулар, 8-бағалау, 9-үй тапсырмасы.
+
+## ${hasInc === 'yes' && incType ? '11' : '10'}. Мұғалімге кеңестер
+Сабақты жүргізу кезіндегі педагогикалық кеңестер, мүмкін қиындықтар мен шешімдері.
+
+Жауапты нақты, практикалық, қазақстандық мектеп жағдайына сай жаз.`;
+
+    try {
+      const response = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 4000,
+          messages: [{ role: 'user', content: prompt }]
+        })
+      });
+
+      const data = await response.json();
+      const text = data.content?.map(b => b.text || '').join('\n') || '';
+
+      if (!text) throw new Error('Жауап алынбады');
+
+      const meta = { subject, grade, classType, topic, publisher };
+      const inclusiveTag = (hasInc === 'yes' && incType)
+        ? `<span class="tag tag-gold">♿ ${incType}</span>` : '';
+
+      panel.innerHTML = `
+        <div class="result-card">
+          <div class="result-header">
+            <h2>${escHtml(topic)}</h2>
+            <div class="result-meta">
+              <span class="tag tag-teal">${escHtml(subject)}</span>
+              <span class="tag tag-outline">${escHtml(grade)}</span>
+              ${classType ? `<span class="tag tag-outline">${escHtml(classType)}</span>` : ''}
+              ${inclusiveTag}
+            </div>
+          </div>
+          <div class="result-body">
+            ${renderResult(text, meta)}
+          </div>
+          <div class="action-bar">
+            <button class="action-btn primary" onclick="printLesson()">🖨 Басып шығару</button>
+            <button class="action-btn" onclick="copyText()">📋 Көшіру</button>
+            <button class="action-btn" onclick="location.reload()">↺ Жаңадан бастау</button>
+          </div>
+        </div>`;
+    } catch (err) {
+      panel.innerHTML = `
+        <div class="output-empty">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          <h2>Қате пайда болды</h2>
+          <p>${err.message}</p>
+        </div>`;
+    } finally {
+      btn.disabled = false;
+    }
+  }
+</script>
+</body>
+</html>
